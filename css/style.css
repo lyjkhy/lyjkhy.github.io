@@ -558,3 +558,87 @@ button {
 .scroll-top:hover {
     transform: translateY(-3px);
 }
+
+/* ===== 13. 반응형: 태블릿 (768px 이상) ===== */
+@media (min-width: 768px) {
+    .section-title {
+        font-size: 2rem;
+    }
+
+    /* 네비게이션: 메뉴가 가로로 펼쳐져 오른쪽에 놓이고 햄버거는 숨김 */
+    .hamburger {
+        display: none;
+    }
+
+    .nav-menu {
+        position: static;
+        display: flex;
+        flex-direction: row;
+        width: auto;
+        margin-left: auto;
+        margin-right: var(--space-sm);
+        padding: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .nav-link {
+        padding: 0.5rem 0.9rem;
+    }
+
+    .hero-title {
+        font-size: 3rem;
+    }
+
+    .hero-desc {
+        font-size: 1.15rem;
+    }
+
+    /* About: 사진과 글이 좌우로 배치 */
+    .about-content {
+        flex-direction: row;
+        text-align: left;
+        gap: var(--space-lg);
+    }
+
+    .about-text h3 {
+        font-size: 1.5rem;
+    }
+
+    .footer-inner {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+}
+
+/* ===== 14. 반응형: 데스크톱 (1024px 이상) ===== */
+@media (min-width: 1024px) {
+    .container {
+        padding: 0 var(--space-lg);
+    }
+
+    .section {
+        padding: 6rem 0;
+    }
+
+    .hero-title {
+        font-size: 3.75rem;
+    }
+
+    .hero-desc {
+        font-size: 1.25rem;
+    }
+
+    .about-content {
+        gap: var(--space-xl);
+    }
+
+    .profile-img {
+        width: 260px;
+        height: 260px;
+    }
+
+    .project-grid {
+        gap: var(--space-lg);
+    }
+}
