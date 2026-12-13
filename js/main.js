@@ -96,7 +96,7 @@ const revealObserver = new IntersectionObserver(
     { threshold: REVEAL_THRESHOLD }
 );
 
-// 요소 목록에 .reveal을 붙이고 감시를 시작하는 함수 (9단계에서 카드에도 재사용)
+// 요소 목록에 .reveal을 붙이고 감시를 시작하는 함수
 const observeReveal = (elements) => {
     elements.forEach((element) => {
         element.classList.add('reveal');
@@ -191,3 +191,84 @@ contactForm.addEventListener('submit', (event) => {
     formSuccess.hidden = false; // 성공 메시지 표시
     contactForm.reset();        // 입력칸 비우기
 });
+
+// ===== 9. GitHub API 연동 (Projects) =====
+const GITHUB_USERNAME = 'lyjkhy'; 
+const EXCLUDED_REPOS = ['lyjkhy.github.io']; // 포트폴리오 저장소 자체는 카드에서 제외
+const API_URL = `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=updated&per_page=100`;
+
+const projectsLoading = document.querySelector('#projects-loading');
+const projectsError = document.querySelector('#projects-error');
+const projectsEmpty = document.querySelector('#projects-empty');
+const projectsList = document.querySelector('#projects-list');
+const retryBtn = document.querySelector('#retry-btn');
+
+// 상태: status는 'loading' | 'success' | 'error' | 'empty' 중 하나
+let projectsState = { status: 'loading', projects: [] };
+
+// HTML에 넣어도 안전하도록 특수문자를 바꿔 주는 함수
+const escapeHtml = (text) =>
+    String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+// 저장소 데이터 1개 → 카드 HTML 문자열 (구조분해 할당 + 템플릿 리터럴)
+const createProjectCard = ({ name, description, html_url, language, stargazers_count }) => `
+    <article class="project-card">
+        <h3 class="project-name">${escapeHtml(name)}</h3>
+        <p class="project-desc">${escapeHtml(description ?? '설명이 없습니다.')}</p>
+        <div class="project-meta">
+            <span>${escapeHtml(language ?? '언어 정보 없음')}</span>
+            <span>⭐ ${stargazers_count}</span>
+        </div>
+        <a class="project-link" href="${escapeHtml(html_url)}" target="_blank" rel="noopener noreferrer">GitHub에서 보기 →</a>
+    </article>
+`;
+
+// 상태 → 화면: 현재 상태에 맞는 박스만 보여 주고 나머지는 숨김
+const renderProjects = () => {
+    const { status, projects } = projectsState;
+
+    projectsLoading.hidden = status !== 'loading';
+    projectsError.hidden = status !== 'error';
+    projectsEmpty.hidden = status !== 'empty';
+    projectsList.hidden = status !== 'success';
+
+    // 성공일 때만 카드를 만들고, 아니면 목록을 비움
+    projectsList.innerHTML =
+        status === 'success' ? projects.map(createProjectCard).join('') : '';
+};
+
+// 데이터 요청 → 상태 변경 → 화면 업데이트
+const fetchProjects = async () => {
+    projectsState = { status: 'loading', projects: [] };
+    renderProjects(); // 로딩 상태 표시
+
+    try {
+        const response = await fetch(API_URL);
+
+        // 403(요청 제한), 404 등 실패 응답이면 에러로 처리
+        if (!response.ok) {
+            throw new Error(`GitHub API 요청 실패: ${response.status}`);
+        }
+
+        const repos = await response.json();
+        const projects = repos.filter(({ name }) => !EXCLUDED_REPOS.includes(name));
+
+        projectsState = {
+            status: projects.length === 0 ? 'empty' : 'success',
+            projects,
+        };
+    } catch (error) {
+        console.error(error);
+        projectsState = { status: 'error', projects: [] };
+    }
+
+    renderProjects(); // 성공 / 빈 상태 / 에러 상태 표시
+};
+
+retryBtn.addEventListener('click', fetchProjects); // 다시 시도 버튼
+fetchProjects(); // 페이지가 열리면 바로 요청
