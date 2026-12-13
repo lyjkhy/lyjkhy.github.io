@@ -109,3 +109,85 @@ observeReveal(
         '.section-title, .section-desc, .about-content, .skill-list, .contact-form'
     )
 );
+
+// ===== 8. 폼 유효성 검사 =====
+const contactForm = document.querySelector('#contact-form');
+const formSuccess = document.querySelector('#form-success');
+
+// 필드별로 입력 요소와 에러 메시지 자리를 묶어 둠
+const fields = {
+    name: {
+        input: document.querySelector('#contact-name'),
+        error: document.querySelector('#name-error'),
+    },
+    email: {
+        input: document.querySelector('#contact-email'),
+        error: document.querySelector('#email-error'),
+    },
+    message: {
+        input: document.querySelector('#contact-message'),
+        error: document.querySelector('#message-error'),
+    },
+};
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // 이메일 형식 검사용 정규식
+
+// 검증 함수: 값을 받아서 에러 메시지를 돌려줌 (문제 없으면 빈 문자열)
+const validators = {
+    name: (value) => (value.trim() === '' ? '이름을 입력해 주세요.' : ''),
+    email: (value) => {
+        if (value.trim() === '') return '이메일을 입력해 주세요.';
+        if (!EMAIL_PATTERN.test(value.trim())) return '올바른 이메일 형식이 아닙니다.';
+        return '';
+    },
+    message: (value) => (value.trim() === '' ? '메시지를 입력해 주세요.' : ''),
+};
+
+// 상태: 필드별 에러 메시지 (빈 문자열이면 정상)
+const formErrors = { name: '', email: '', message: '' };
+
+// 상태 → 화면: 에러 메시지를 표시하거나 숨김
+const renderFieldError = (fieldName) => {
+    const { input, error } = fields[fieldName];
+    const hasError = formErrors[fieldName] !== '';
+
+    error.textContent = formErrors[fieldName];
+    input.closest('.form-group').classList.toggle('error', hasError);
+    input.setAttribute('aria-invalid', String(hasError));
+};
+
+// 한 필드를 검증해서 상태를 갱신하고 화면에 반영, 통과 여부를 돌려줌
+const validateField = (fieldName) => {
+    formErrors[fieldName] = validators[fieldName](fields[fieldName].input.value);
+    renderFieldError(fieldName);
+    return formErrors[fieldName] === '';
+};
+
+// 입력 이벤트: 이미 에러가 표시된 필드는 입력하는 즉시 다시 검증
+Object.keys(fields).forEach((fieldName) => {
+    fields[fieldName].input.addEventListener('input', () => {
+        formSuccess.hidden = true;
+        if (formErrors[fieldName] !== '') {
+            validateField(fieldName);
+        }
+    });
+});
+
+// 제출 이벤트: 전체 검증 → 실패면 에러 표시, 성공이면 성공 메시지
+contactForm.addEventListener('submit', (event) => {
+    event.preventDefault(); // 페이지가 새로고침되는 기본 동작 방지
+    formSuccess.hidden = true;
+
+    const results = Object.keys(fields).map(validateField);
+    const isValid = results.every(Boolean);
+
+    if (!isValid) {
+        // 첫 번째 에러 필드로 커서 이동
+        const firstInvalid = Object.keys(fields).find((name) => formErrors[name] !== '');
+        fields[firstInvalid].input.focus();
+        return;
+    }
+
+    formSuccess.hidden = false; // 성공 메시지 표시
+    contactForm.reset();        // 입력칸 비우기
+});
