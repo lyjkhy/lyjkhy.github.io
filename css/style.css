@@ -34,7 +34,7 @@
     --transition: 0.3s ease;
 }
 
-/* 다크 모드 변수 (6단계에서 data-theme="dark"가 붙으면 적용됨) */
+/* 다크 모드 변수 (data-theme="dark"가 붙으면 적용됨) */
 [data-theme="dark"] {
     --color-primary: #34D399;
     --color-accent: #34D399;
@@ -191,7 +191,7 @@ button {
     transition: background-color var(--transition), box-shadow var(--transition);
 }
 
-/* 스크롤 60px 이상일 때 JS가 붙여 줄 클래스 */
+/* 스크롤 60px 이상일 때 JS가 붙여 주는 클래스 */
 .header.scrolled {
     background: var(--header-bg);
     box-shadow: var(--shadow);
@@ -549,7 +549,7 @@ button {
     transition: opacity var(--transition), visibility var(--transition), transform var(--transition);
 }
 
-/* 스크롤 300px 이상일 때 JS가 붙여 줄 클래스 */
+/* 스크롤 300px 이상일 때 JS가 붙여 주는 클래스 */
 .scroll-top.visible {
     opacity: 1;
     visibility: visible;
@@ -559,7 +559,30 @@ button {
     transform: translateY(-3px);
 }
 
-/* ===== 13. 반응형: 태블릿 (768px 이상) ===== */
+/* ===== 13. 스크롤 애니메이션 ===== */
+/* JS가 .reveal을 붙이면 숨겨진 상태로 시작하고,
+   화면에 보이면 .visible이 붙어 부드럽게 나타남 */
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 사용자가 "동작 줄이기"를 설정한 경우 애니메이션 없이 바로 표시 */
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* ===== 14. 반응형: 태블릿 (768px 이상) ===== */
 @media (min-width: 768px) {
     .section-title {
         font-size: 2rem;
@@ -611,7 +634,7 @@ button {
     }
 }
 
-/* ===== 14. 반응형: 데스크톱 (1024px 이상) ===== */
+/* ===== 15. 반응형: 데스크톱 (1024px 이상) ===== */
 @media (min-width: 1024px) {
     .container {
         padding: 0 var(--space-lg);

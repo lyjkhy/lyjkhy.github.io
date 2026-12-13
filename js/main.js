@@ -10,6 +10,7 @@ const anchorLinks = document.querySelectorAll('a[href^="#"]');
 // 기준값 (README에 명시)
 const HEADER_SCROLL_THRESHOLD = 60;   // 이 값 이상 스크롤되면 네비 배경 변경
 const SCROLL_TOP_THRESHOLD = 300;     // 이 값 이상 스크롤되면 맨 위로 버튼 표시
+const REVEAL_THRESHOLD = 0.2;         // 요소가 20% 이상 보이면 애니메이션 시작
 
 // ===== 2. 다크 모드 =====
 const THEME_KEY = 'theme'; // localStorage에 저장할 이름
@@ -80,3 +81,31 @@ handleScroll(); // 새로고침했을 때 이미 스크롤된 상태여도 올�
 scrollTopBtn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+
+// ===== 7. 스크롤 애니메이션 (Intersection Observer) =====
+// 감시자: 요소가 화면에 REVEAL_THRESHOLD 이상 보이면 .visible을 붙이고 감시를 끝냄
+const revealObserver = new IntersectionObserver(
+    (entries, observer) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    },
+    { threshold: REVEAL_THRESHOLD }
+);
+
+// 요소 목록에 .reveal을 붙이고 감시를 시작하는 함수 (9단계에서 카드에도 재사용)
+const observeReveal = (elements) => {
+    elements.forEach((element) => {
+        element.classList.add('reveal');
+        revealObserver.observe(element);
+    });
+};
+
+observeReveal(
+    document.querySelectorAll(
+        '.section-title, .section-desc, .about-content, .skill-list, .contact-form'
+    )
+);
